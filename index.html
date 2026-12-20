@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subscription Audit Tracker — AiRT Official</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --ink: #132238;
+    --muted: #5a6b82;
+    --border: #dde4ee;
+    --navy: #14365d;
+    --teal: #0f766e;
+    --teal-bg: #e6f6f4;
+    --green: #15803d;
+    --green-bg: #e8f8ee;
+    --amber: #b45309;
+    --amber-bg: #fef3dc;
+    --red: #be123c;
+    --red-bg: #ffe4ea;
+    --radius: 14px;
+    --shadow: 0 2px 10px rgba(19, 34, 56, 0.06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 14px 14px 36px;
+  }
+  .hero {
+    background: linear-gradient(135deg, #14365d 0%, #1d547a 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 16px 16px 14px;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+  .hero-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .hero-icon {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.14);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hero h1 {
+    margin: 0;
+    font-size: 1.22rem;
+    letter-spacing: -0.01em;
+  }
+  .hero p {
+    margin: 3px 0 0;
+    font-size: 0.82rem;
+    color: #d6e6f5;
+  }
+  .hero-pill {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background: rgba(255,255,255,0.15);
+    color: #eaf4ff;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 13px;
+    box-shadow: var(--shadow);
+  }
+  .stat.savings {
+    grid-column: 1 / -1;
+    background: var(--green-bg);
+    border-color: #b7e4c7;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .stat-label {
+    font-size: 0.73rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .stat.savings .stat-label { color: var(--green); }
+  .stat-val {
+    font-size: 1.38rem;
+    font-weight: 800;
+    margin-top: 2px;
+    letter-spacing: -0.02em;
+  }
+  .stat.savings .stat-val {
+    font-size: 1.68rem;
+    color: var(--green);
+  }
+  .stat-sub {
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .stat.savings .stat-sub {
+    color: #166534;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 14px;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+  .section-title {
+    margin: 0 0 10px;
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .cat-bar {
+    display: flex;
+    height: 11px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: #e9eef5;
+    margin-bottom: 9px;
+  }
+  .cat-seg { height: 100%; transition: width 0.2s ease; }
+  .cat-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+  .cat-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .tab {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    font-size: 0.77rem;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .tab.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+  }
+  .sort-sel {
+    font-size: 0.77rem;
+    font-weight: 600;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+  }
+
+  .sub-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .sub-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--teal);
+    border-radius: 12px;
+    padding: 11px 12px;
+    box-shadow: var(--shadow);
+  }
+  .sub-item.status-pause { border-left-color: var(--amber); }
+  .sub-item.status-cancel { border-left-color: var(--red); background: #fffafb; }
+
+  .sub-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sub-name {
+    font-weight: 800;
+    font-size: 0.96rem;
+    color: var(--ink);
+  }
+  .sub-meta {
+    font-size: 0.77rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .cat-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #edf2f8;
+    color: var(--navy);
+    margin-right: 6px;
+  }
+  .sub-costs {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .sub-yearly {
+    font-weight: 800;
+    font-size: 0.98rem;
+    color: var(--ink);
+  }
+  .sub-cycle {
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+
+  .sub-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px solid #eef2f7;
+  }
+  .flag-group {
+    display: flex;
+    gap: 5px;
+    flex: 1;
+  }
+  .flag-btn {
+    flex: 1;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--muted);
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 6px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .flag-btn.on-keep {
+    background: var(--teal-bg);
+    border-color: var(--teal);
+    color: var(--teal);
+  }
+  .flag-btn.on-pause {
+    background: var(--amber-bg);
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+  .flag-btn.on-cancel {
+    background: var(--red-bg);
+    border-color: var(--red);
+    color: var(--red);
+  }
+  .rm-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--muted);
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 6px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .rm-btn.arm {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .form-full { grid-column: 1 / -1; }
+  label.fld {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  input, select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 0.9rem;
+    color: var(--ink);
+    background: #fff;
+  }
+  .btn-primary {
+    width: 100%;
+    margin-top: 9px;
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .btn-soft {
+    flex: 1;
+    background: #edf2f8;
+    color: var(--navy);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-soft.arm {
+    background: var(--red);
+    color: #fff;
+    border-color: var(--red);
+  }
+  .msg {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--teal);
+    margin-top: 7px;
+    min-height: 1.1em;
+  }
+  .empty {
+    text-align: center;
+    padding: 20px 12px;
+    color: var(--muted);
+    font-size: 0.86rem;
+    background: #fff;
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+  }
+  .disclaimer {
+    margin-top: 14px;
+    padding: 11px 12px;
+    background: #eef3f9;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    font-size: 0.74rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .disclaimer strong { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <div class="hero-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 3h16v18l-3-2-3 2-2-2-2 2-3-2-3 2V3z"/>
+          <line x1="8" y1="8" x2="16" y2="8"/>
+          <line x1="8" y1="12" x2="13" y2="12"/>
+          <path d="M15 14l2 2 3-3"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Subscription Audit Tracker</h1>
+        <p>Flag keep, pause or cancel &amp; see yearly savings in A$</p>
+      </div>
+    </div>
+    <span class="hero-pill">Saved on this device only &bull; No accounts</span>
+  </header>
+
+  <section class="summary-grid" aria-label="Yearly totals">
+    <div class="stat savings">
+      <div>
+        <div class="stat-label">Yearly Savings (Pause + Cancel)</div>
+        <div class="stat-val" id="savingsYear">$0.00</div>
+      </div>
+      <div class="stat-sub" id="savingsMonth">$0.00 / mo<br>0 flagged</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Current Yearly</div>
+      <div class="stat-val" id="totalYear">$0.00</div>
+      <div class="stat-sub" id="totalMonth">$0.00 / month</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">After Audit</div>
+      <div class="stat-val" id="keepYear">$0.00</div>
+      <div class="stat-sub" id="keepMonth">$0.00 / month</div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Spending by category">
+    <div class="section-title">
+      <span>Where it goes (current yearly)</span>
+      <span id="subCountLabel" style="font-size:0.76rem;color:var(--muted);font-weight:700;">0 items</span>
+    </div>
+    <div class="cat-bar" id="catBar"></div>
+    <div class="cat-legend" id="catLegend"></div>
+  </section>
+
+  <section class="card" aria-label="Add subscription">
+    <div class="section-title"><span>Add a subscription</span></div>
+    <form id="addForm">
+      <div class="form-grid">
+        <label class="fld form-full">
+          Service name
+          <input id="nameInput" type="text" maxlength="50" placeholder="e.g. CloudBackup Plus" required>
+        </label>
+        <label class="fld">
+          Cost (A$)
+          <input id="costInput" type="number" step="0.01" min="0.01" max="99999" placeholder="14.99" required>
+        </label>
+        <label class="fld">
+          Billing cycle
+          <select id="cycleInput">
+            <option value="monthly">Monthly</option>
+            <option value="yearly">Yearly</option>
+            <option value="weekly">Weekly</option>
+            <option value="quarterly">Quarterly</option>
+          </select>
+        </label>
+        <label class="fld">
+          Category
+          <select id="catInput">
+            <option value="Streaming">Streaming</option>
+            <option value="Gym & Fitness">Gym &amp; Fitness</option>
+            <option value="Cloud & Apps">Cloud &amp; Apps</option>
+            <option value="News & Other">News &amp; Other</option>
+          </select>
+        </label>
+        <label class="fld">
+          Decision
+          <select id="statusInput">
+            <option value="keep">Keep</option>
+            <option value="pause">Pause</option>
+            <option value="cancel">Cancel</option>
+          </select>
+        </label>
+      </div>
+      <button type="submit" id="addBtn" class="btn-primary">Add subscription</button>
+    </form>
+  </section>
+
+  <section aria-label="Subscription list">
+    <div class="toolbar">
+      <div class="tabs" id="filterTabs">
+        <button type="button" class="tab active" data-filter="all">All</button>
+        <button type="button" class="tab" data-filter="keep">Keep</button>
+        <button type="button" class="tab" data-filter="pause">Pause</button>
+        <button type="button" class="tab" data-filter="cancel">Cancel</button>
+      </div>
+      <select id="sortSelect" class="sort-sel" aria-label="Sort subscriptions">
+        <option value="cost">Highest yearly</option>
+        <option value="name">Name A–Z</option>
+        <option value="status">Status</option>
+      </select>
+    </div>
+    <div class="sub-list" id="subList"></div>
+  </section>
+
+  <section class="card" style="margin-top:12px;">
+    <div class="section-title"><span>Actions</span></div>
+    <div class="btn-row">
+      <button type="button" id="copyBtn" class="btn-soft">Copy cancel list</button>
+      <button type="button" id="demoBtn" class="btn-soft">Load demo</button>
+      <button type="button" id="clearBtn" class="btn-soft">Clear all</button>
+    </div>
+    <div id="statusMsg" class="msg" role="status" aria-live="polite"></div>
+  </section>
+
+  <footer class="disclaimer">
+    <strong>General guide only — not financial advice.</strong>
+    Built to help you tally regular subscriptions in Australian dollars and spot potential yearly savings.
+    All demo service names and prices are made up. Data is stored in your browser's localStorage on this device only, with no accounts, no bank logins and no internet requests.
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "airt_sub_audit_v1";
+  var MULTIPLIERS = { weekly: 52, monthly: 12, quarterly: 4, yearly: 1 };
+  var CYCLE_LABELS = { weekly: "wk", monthly: "mo", quarterly: "qtr", yearly: "yr" };
+  var CAT_COLOURS = {
+    "Streaming": "#1d547a",
+    "Gym & Fitness": "#0f766e",
+    "Cloud & Apps": "#d97706",
+    "News & Other": "#7c3aed"
+  };
+
+  function makeDemoItems() {
+    return [
+      { id: "d1", name: "StreamFlix Movies", category: "Streaming", cost: 19.99, cycle: "monthly", status: "keep" },
+      { id: "d2", name: "SoundWave Music", category: "Streaming", cost: 13.99, cycle: "monthly", status: "keep" },
+      { id: "d3", name: "Ironbark Gym Pass", category: "Gym & Fitness", cost: 18.50, cycle: "weekly", status: "pause" },
+      { id: "d4", name: "SkyVault Cloud 2TB", category: "Cloud & Apps", cost: 14.99, cycle: "monthly", status: "keep" },
+      { id: "d5", name: "QuickNews Digital", category: "News & Other", cost: 149.00, cycle: "yearly", status: "cancel" },
+      { id: "d6", name: "PhotoSpark Pro", category: "Cloud & Apps", cost: 16.99, cycle: "monthly", status: "cancel" }
+    ];
+  }
+
+  var state = { items: [], filter: "all", sort: "cost" };
+  var armedRemoveId = null;
+  var armedClear = false;
+
+  function annualCost(item) {
+    var mult = MULTIPLIERS[item.cycle] || 12;
+    return Number(item.cost) * mult;
+  }
+
+  function fmtAUD(n) {
+    return "$" + Number(n || 0).toLocaleString("en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ items: state.items }));
+    } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.items)) {
+          state.items = parsed.items;
+          return;
+        }
+      }
+    } catch (e) {}
+    state.items = makeDemoItems();
+    saveState();
+  }
+
+  function showMsg(text) {
+    var el = document.getElementById("statusMsg");
+    if (el) el.textContent = text;
+  }
+
+  function renderSummary() {
+    var totalYr = 0;
+    var savingsYr = 0;
+    var keepYr = 0;
+    var flaggedCount = 0;
+    var catTotals = {};
+
+    state.items.forEach(function (it) {
+      var yr = annualCost(it);
+      totalYr += yr;
+      if (it.status === "keep") {
+        keepYr += yr;
+      } else {
+        savingsYr += yr;
+        flaggedCount += 1;
+      }
+      catTotals[it.category] = (catTotals[it.category] || 0) + yr;
+    });
+
+    document.getElementById("savingsYear").textContent = fmtAUD(savingsYr);
+    document.getElementById("savingsMonth").textContent = fmtAUD(savingsYr / 12) + " / mo • " + flaggedCount + " flagged";
+    document.getElementById("totalYear").textContent = fmtAUD(totalYr);
+    document.getElementById("totalMonth").textContent = fmtAUD(totalYr / 12) + " / month";
+    document.getElementById("keepYear").textContent = fmtAUD(keepYr);
+    document.getElementById("keepMonth").textContent = fmtAUD(keepYr / 12) + " / month";
+    document.getElementById("subCountLabel").textContent = state.items.length + (state.items.length === 1 ? " item" : " items");
+
+    var bar = document.getElementById("catBar");
+    var legend = document.getElementById("catLegend");
+    bar.textContent = "";
+    legend.textContent = "";
+
+    var cats = Object.keys(catTotals).sort(function (a, b) { return catTotals[b] - catTotals[a]; });
+    cats.forEach(function (cat) {
+      var pct = totalYr > 0 ? (catTotals[cat] / totalYr) * 100 : 0;
+      var seg = document.createElement("div");
+      seg.className = "cat-seg";
+      seg.style.width = pct.toFixed(1) + "%";
+      seg.style.background = CAT_COLOURS[cat] || "#64748b";
+      bar.appendChild(seg);
+
+      var leg = document.createElement("span");
+      var dot = document.createElement("span");
+      dot.className = "cat-dot";
+      dot.style.background = CAT_COLOURS[cat] || "#64748b";
+      leg.appendChild(dot);
+      leg.appendChild(document.createTextNode(cat + " " + fmtAUD(catTotals[cat])));
+      legend.appendChild(leg);
+    });
+  }
+
+  function renderTabs() {
+    var counts = { all: state.items.length, keep: 0, pause: 0, cancel: 0 };
+    state.items.forEach(function (it) {
+      if (counts[it.status] !== undefined) counts[it.status] += 1;
+    });
+    var labels = { all: "All", keep: "Keep", pause: "Pause", cancel: "Cancel" };
+    document.querySelectorAll("#filterTabs .tab").forEach(function (btn) {
+      var f = btn.getAttribute("data-filter");
+      btn.textContent = labels[f] + " (" + counts[f] + ")";
+      btn.classList.toggle("active", state.filter === f);
+    });
+  }
+
+  function renderList() {
+    var list = document.getElementById("subList");
+    list.textContent = "";
+
+    var filtered = state.items.filter(function (it) {
+      return state.filter === "all" || it.status === state.filter;
+    });
+
+    var orderMap = { cancel: 0, pause: 1, keep: 2 };
+    filtered.sort(function (a, b) {
+      if (state.sort === "name") return a.name.localeCompare(b.name);
+      if (state.sort === "status") return (orderMap[a.status] - orderMap[b.status]) || (annualCost(b) - annualCost(a));
+      return annualCost(b) - annualCost(a);
+    });
+
+    if (filtered.length === 0) {
+      var empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = state.items.length === 0
+        ? "No subscriptions yet. Add one above or tap Load demo."
+        : "No subscriptions in this filter.";
+      list.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach(function (it) {
+      var card = document.createElement("div");
+      card.className = "sub-item status-" + it.status;
+      card.setAttribute("data-id", it.id);
+
+      var top = document.createElement("div");
+      top.className = "sub-top";
+
+      var left = document.createElement("div");
+      var nameEl = document.createElement("div");
+      nameEl.className = "sub-name";
+      nameEl.textContent = it.name;
+
+      var meta = document.createElement("div");
+      meta.className = "sub-meta";
+      var tag = document.createElement("span");
+      tag.className = "cat-tag";
+      tag.textContent = it.category;
+      meta.appendChild(tag);
+      left.appendChild(nameEl);
+      left.appendChild(meta);
+
+      var costs = document.createElement("div");
+      costs.className = "sub-costs";
+      var yrEl = document.createElement("div");
+      yrEl.className = "sub-yearly";
+      yrEl.textContent = fmtAUD(annualCost(it)) + " / yr";
+      var cycEl = document.createElement("div");
+      cycEl.className = "sub-cycle";
+      cycEl.textContent = fmtAUD(it.cost) + " / " + (CYCLE_LABELS[it.cycle] || it.cycle);
+      costs.appendChild(yrEl);
+      costs.appendChild(cycEl);
+
+      top.appendChild(left);
+      top.appendChild(costs);
+      card.appendChild(top);
+
+      var actions = document.createElement("div");
+      actions.className = "sub-actions";
+
+      var fg = document.createElement("div");
+      fg.className = "flag-group";
+      [
+        { key: "keep", label: "Keep" },
+        { key: "pause", label: "Pause" },
+        { key: "cancel", label: "Cancel" }
+      ].forEach(function (opt) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "flag-btn" + (it.status === opt.key ? " on-" + opt.key : "");
+        b.setAttribute("data-act", "status");
+        b.setAttribute("data-status", opt.key);
+        b.textContent = opt.label;
+        b.addEventListener("click", function () {
+          it.status = opt.key;
+          armedRemoveId = null;
+          saveState();
+          render();
+        });
+        fg.appendChild(b);
+      });
+
+      var rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "rm-btn" + (armedRemoveId === it.id ? " arm" : "");
+      rm.setAttribute("data-act", "remove");
+      rm.textContent = armedRemoveId === it.id ? "Confirm" : "×";
+      rm.title = "Tap twice to remove";
+      rm.addEventListener("click", function () {
+        if (armedRemoveId === it.id) {
+          state.items = state.items.filter(function (x) { return x.id !== it.id; });
+          armedRemoveId = null;
+          saveState();
+          render();
+          showMsg("Removed subscription.");
+        } else {
+          armedRemoveId = it.id;
+          renderList();
+        }
+      });
+
+      actions.appendChild(fg);
+      actions.appendChild(rm);
+      card.appendChild(actions);
+      list.appendChild(card);
+    });
+  }
+
+  function render() {
+    renderSummary();
+    renderTabs();
+    renderList();
+  }
+
+  document.getElementById("addForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = document.getElementById("nameInput").value.trim();
+    var cost = parseFloat(document.getElementById("costInput").value);
+    var cycle = document.getElementById("cycleInput").value;
+    var category = document.getElementById("catInput").value;
+    var status = document.getElementById("statusInput").value;
+    if (!name || isNaN(cost) || cost <= 0) return;
+
+    state.items.unshift({
+      id: "s" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+      name: name,
+      category: category,
+      cost: Math.round(cost * 100) / 100,
+      cycle: cycle,
+      status: status
+    });
+    document.getElementById("nameInput").value = "";
+    document.getElementById("costInput").value = "";
+    armedRemoveId = null;
+    armedClear = false;
+    document.getElementById("clearBtn").classList.remove("arm");
+    document.getElementById("clearBtn").textContent = "Clear all";
+    saveState();
+    render();
+    showMsg("Added " + name + ".");
+  });
+
+  document.getElementById("filterTabs").addEventListener("click", function (e) {
+    var btn = e.target.closest(".tab");
+    if (!btn) return;
+    state.filter = btn.getAttribute("data-filter");
+    armedRemoveId = null;
+    render();
+  });
+
+  document.getElementById("sortSelect").addEventListener("change", function (e) {
+    state.sort = e.target.value;
+    renderList();
+  });
+
+  document.getElementById("copyBtn").addEventListener("click", function () {
+    var flagged = state.items.filter(function (it) { return it.status !== "keep"; });
+    if (flagged.length === 0) {
+      showMsg("No items flagged to pause or cancel yet.");
+      return;
+    }
+    var total = flagged.reduce(function (acc, it) { return acc + annualCost(it); }, 0);
+    var lines = ["Subscription Audit — Pause & Cancel List (A$)"];
+    flagged.forEach(function (it) {
+      lines.push("- [" + it.status.toUpperCase() + "] " + it.name + ": " + fmtAUD(annualCost(it)) + "/yr");
+    });
+    lines.push("Estimated yearly savings: " + fmtAUD(total) + " (general guide only)");
+    var txt = lines.join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () {
+        showMsg("Copied " + flagged.length + " flagged items (" + fmtAUD(total) + "/yr).");
+      }, function () {
+        showMsg("Ready: " + flagged.length + " flagged items (" + fmtAUD(total) + "/yr).");
+      });
+    } else {
+      showMsg("Ready: " + flagged.length + " flagged items (" + fmtAUD(total) + "/yr).");
+    }
+  });
+
+  document.getElementById("demoBtn").addEventListener("click", function () {
+    state.items = makeDemoItems();
+    state.filter = "all";
+    armedRemoveId = null;
+    armedClear = false;
+    document.getElementById("clearBtn").classList.remove("arm");
+    document.getElementById("clearBtn").textContent = "Clear all";
+    saveState();
+    render();
+    showMsg("Demo subscriptions loaded.");
+  });
+
+  document.getElementById("clearBtn").addEventListener("click", function () {
+    var btn = document.getElementById("clearBtn");
+    if (armedClear) {
+      state.items = [];
+      armedClear = false;
+      btn.classList.remove("arm");
+      btn.textContent = "Clear all";
+      saveState();
+      render();
+      showMsg("All subscriptions cleared.");
+    } else {
+      armedClear = true;
+      btn.classList.add("arm");
+      btn.textContent = "Tap again to clear";
+    }
+  });
+
+  window.SubAudit = {
+    loadDemo: function () {
+      state.items = makeDemoItems();
+      state.filter = "all";
+      state.sort = "cost";
+      armedRemoveId = null;
+      saveState();
+      render();
+    },
+    getState: function () {
+      return JSON.parse(JSON.stringify(state));
+    },
+    setState: function (next) {
+      if (next && Array.isArray(next.items)) state.items = next.items;
+      if (next && next.filter) state.filter = next.filter;
+      if (next && next.sort) state.sort = next.sort;
+      saveState();
+      render();
+    }
+  };
+
+  loadState();
+  render();
+})();
+</script>
+</body>
+</html>
